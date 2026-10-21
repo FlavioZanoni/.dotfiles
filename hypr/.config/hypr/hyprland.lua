@@ -22,7 +22,7 @@ hl.config({
     },
     decoration = { rounding = 0, blur = { enabled = false }, shadow = { enabled = false } },
     animations = { enabled = false },
-    dwindle = { preserve_split = true, smart_resizing = true },
+    dwindle = { preserve_split = true, smart_resizing = true, force_split = 2 },
     input = { kb_layout = "us", kb_variant = "altgr-intl", repeat_delay = 250, repeat_rate = 65,
         follow_mouse = 1, touchpad = { natural_scroll = true }, scroll_factor = 2.0 },
     cursor = { default_monitor = lg },
@@ -87,7 +87,7 @@ exec("SUPER + SHIFT + S", "~/.config/hypr/scripts/screenshot.sh")
 
 for i = 1, 10 do
     bind("SUPER + " .. (i % 10), hl.dsp.focus({ workspace = i }))
-    bind("SUPER + SHIFT + " .. (i % 10), hl.dsp.window.move({ workspace = i }))
+    bind("SUPER + SHIFT + " .. (i % 10), hl.dsp.window.move({ workspace = i, follow = false }))
 end
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
