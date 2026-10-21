@@ -97,8 +97,8 @@ for _, volume in ipairs({ { "XF86AudioRaiseVolume", "1%+" }, { "XF86AudioLowerVo
 end
 exec("XF86AudioMute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
 exec("ALT + M", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
-bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 10%+"), true)
-bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 10%-"), true)
+bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -d amdgpu_bl1 set 10%+"), true)
+bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -d amdgpu_bl1 set 10%-"), true)
 
 hl.window_rule({ name = "picture-in-picture", match = { title = "^(Picture-in-Picture|Picture in picture)$" },
     float = true, size = "30% 30%", pin = true })
