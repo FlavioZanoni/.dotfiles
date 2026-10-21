@@ -7,7 +7,7 @@
     "reload_style_on_change": true,
     "modules-left": ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
     "modules-center": [],
-    "modules-right": ["network", "cpu", "custom/gpu", "memory", "wireplumber", "tray", "clock"],
+    "modules-right": ["network", "wireplumber", "cpu", "custom/gpu", "memory", "tray", "clock"],
     "custom/launcher": {
         "format": "",
         "tooltip-format": "Applications · Super+R",
