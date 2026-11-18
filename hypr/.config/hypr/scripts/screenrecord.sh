@@ -32,7 +32,14 @@ choice=$(printf 'Seleção\n%s\n' "$monitors" |
 case "$choice" in
     Seleção)
         geom=$(slurp -b 000000a0 -f '%wx%h+%x+%y') || exit 0
-        target="-w region -region $geom"
+        # NVENC rejects frames below ~145x49 (H.264), so refuse tiny areas
+        # (e.g. a click without dragging) instead of failing cryptically.
+        w=${geom%%x*} rest=${geom#*x} h=${rest%%+*}
+        if [ "$w" -lt 160 ] || [ "$h" -lt 64 ]; then
+            notify-send -a screenrecord "Seleção muito pequena" "${w}x${h}, mínimo 160x64"
+            exit 1
+        fi
+        target="-w $geom"
         ;;
     "Tela inteira: "*)
         mon=${choice#Tela inteira: }
