@@ -84,6 +84,7 @@ exec("CTRL + Space", "makoctl dismiss --all")
 exec("SUPER + N", "makoctl restore")
 exec("SUPER + G", "~/.local/share/quickshell-lockscreen/lock.sh")
 exec("SUPER + SHIFT + S", "~/.config/hypr/scripts/screenshot.sh")
+exec("SUPER + SHIFT + R", "~/.config/hypr/scripts/screenrecord.sh")
 
 for i = 1, 10 do
     bind("SUPER + " .. (i % 10), hl.dsp.focus({ workspace = i }))
