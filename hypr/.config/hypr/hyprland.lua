@@ -3,7 +3,8 @@ local lg = "desc:LG Electronics LG ULTRAWIDE"
 local aoc = "desc:AOC 2269WM"
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
-hl.monitor({ output = lg, mode = "3440x1440@159.96", position = "0x0", scale = 1 })
+-- 10-bit output: the LG supports it, and Chromium/Brave warns about 8-bit in fullscreen.
+hl.monitor({ output = lg, mode = "3440x1440@159.96", position = "0x0", scale = 1, bitdepth = 10 })
 -- Top-aligned portrait display to the left. Use transform=3 for the opposite rotation.
 hl.monitor({ output = aoc, mode = "1920x1080@60", position = "-1080x0", scale = 1, transform = 1 })
 
@@ -86,6 +87,9 @@ hl.config({
         follow_mouse = 1, touchpad = { natural_scroll = true }, scroll_factor = 2.0 },
     cursor = { default_monitor = lg },
     misc = { disable_hyprland_logo = true, disable_splash_rendering = true },
+    -- Don't switch the monitor to HDR when a fullscreen app asks (Brave does): the switch
+    -- blanks the LG for about a second.
+    render = { cm_auto_hdr = 0 },
 })
 
 local function bind(key, action, repeat_key)
@@ -131,7 +135,23 @@ exec("SUPER + C", "rofi -show calc -modi calc -no-show-match -no-sort -theme ~/.
 exec("CTRL + SHIFT + P", "sh -c 'cliphist list | rofi -dmenu -theme ~/.config/hypr/rofi.rasi -theme-str \"window { width: 900px; }\" -theme-str \"listview { lines: 12; }\" -p  | cliphist decode | wl-copy'")
 exec("SUPER + B", "pkill -USR1 -x waybar")
 bind("SUPER + Q", hl.dsp.window.close())
-bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+-- Chromium-based browsers take compositor fullscreen as F11 and hide their tabs and
+-- address bar, so fill the screen without telling them; their own F11 still works.
+local function is_chromium(w)
+    for _, pattern in ipairs({ "^brave", "^chromium", "^google%-chrome", "^vivaldi", "^microsoft%-edge" }) do
+        if w.class:match(pattern) then return true end
+    end
+    return false
+end
+local function toggle_fullscreen()
+    local w = hl.get_active_window()
+    if w and is_chromium(w) and w.fullscreen_client == 0 then
+        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = w.fullscreen == 2 and 0 or 2, client = 0, action = "set" }))
+    else
+        hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+    end
+end
+bind("SUPER + F", toggle_fullscreen)
 bind("SUPER + M", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 bind("SUPER + CTRL + Space", hl.dsp.window.float({ action = "toggle" }))
 bind("SUPER + SHIFT + C", hl.dsp.window.center())
